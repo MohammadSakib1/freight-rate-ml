@@ -21,11 +21,31 @@ python score.py --predictions validation_predictions.csv --december-predictions 
 
 Outputs: `validation_predictions.csv`, completed `data/december_chart_inputs.csv`, `scorer_results/candidate_december.png`.
 
+## Results (Sep-Oct holdout, trained on Jan-Aug)
+
+| Model                                           | MAE ($) |
+| ----------------------------------------------- | ------- |
+| Mean baseline                                   | 1,179   |
+| Random Forest                                   | 131     |
+| Random Forest, rate per mile, no month features | 116     |
+| HistGradientBoosting, absolute loss (final)     | 98.75   |
+
+On the 98.6% of loads with a normal rate per mile, MAE is about $46. About 1.4% of loads have extreme, unpredictable rates and cause about 90% of the squared error. Full write-up: `report/report.docx`.
+
 ## Approach
 
-- Split: chronological. Learn Jan-Aug, test Sep-Oct (MAE ~$98.75, baseline ~$1,179). Final model uses all 48,000 labeled loads.
-- Cleaning: negative weights (sign errors) made positive; missing weight imputed by the model's own handling of NaN.
+- Split: chronological. Learn Jan-Aug, test Sep-Oct. The final model is retrained on all 48,000 labeled loads.
+- Cleaning: negative weights (sign errors) made positive; missing weight is handled natively by the model.
 - Features: distance, weight, coordinates, straight-line distance, lat/lon differences, day of week, equipment.
-- Dropped: `market_index` and `quote_signal` (absent from the December input), `month` and `day_of_year` (training has no Nov/Dec).
+- Dropped: `market_index` and `quote_signal` (absent from the December input; adding `market_index` made Sep-Oct error worse), `month` and `day_of_year` (training has no Nov/Dec).
 - Model: HistGradientBoosting with absolute loss, predicting rate per mile, then multiplied by distance.
-- Notebooks `01_eda`, `02_preprocessing`, `03_experiments` hold the exploration and experiments.
+
+## Repository guide
+
+- `src/train_predict.py`: the final pipeline.
+- `src/audit*.py`: checks behind the report (submission format, monthly stability, outliers, unseen cities, `market_index` test, feature importance).
+- `notebooks/`: `01_eda`, `02_preprocessing` (earlier experiments, including a model that used `market_index`; it is not the submission) and `03_experiments` (model selection).
+
+## Note on AI assistance
+
+An AI assistant (Claude) was used for code review and drafting. All results were run and checked locally.
