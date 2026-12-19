@@ -5,3 +5,4 @@ __pycache__/
 scorer_results/
 .env
 *.py[cod]
+artifacts/

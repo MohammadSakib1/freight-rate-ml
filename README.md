@@ -40,6 +40,29 @@ On the 98.6% of loads with a normal rate per mile, MAE is about $46. About 1.4% 
 - Dropped: `market_index` and `quote_signal` (absent from the December input; adding `market_index` made Sep-Oct error worse), `month` and `day_of_year` (training has no Nov/Dec).
 - Model: HistGradientBoosting with absolute loss, predicting rate per mile, then multiplied by distance.
 
+## API (FastAPI)
+
+After running `python src/train_predict.py` once (it saves the model to `artifacts/`), start the service:
+
+```
+uvicorn api:app --app-dir src --reload
+```
+
+Open `http://127.0.0.1:8000/docs` and call `POST /predict`:
+
+```json
+{
+  "pickup": "Lexington",
+  "delivery": "Fort Wayne",
+  "distance": 360,
+  "weight": 32000,
+  "equipment": "Dry Van",
+  "date": "2025-12-01"
+}
+```
+
+Expected: `predicted_rate` about 821.57. Inputs are validated with Pydantic (distance and weight must be positive, equipment must be Dry Van, Flatbed or Reefer, unknown cities return an error).
+
 ## Repository guide
 
 - `src/train_predict.py`: the final pipeline.
