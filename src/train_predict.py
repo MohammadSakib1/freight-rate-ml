@@ -4,6 +4,7 @@ import numpy as np
 import pandas as pd
 from sklearn.ensemble import HistGradientBoostingRegressor
 from sklearn.metrics import mean_absolute_error
+import joblib
 
 DATA = Path("data")
 EQUIPMENT = ["Dry Van", "Flatbed", "Reefer"]
@@ -52,6 +53,8 @@ def main():
 
     # 2) final model on all 48,000 labeled loads
     model = fit(train)
+    Path("artifacts").mkdir(exist_ok=True)
+    joblib.dump(model, "artifacts/model.joblib")
 
     template = pd.read_csv(DATA / "validation_predictions_template.csv")
     pred = pd.Series(predict(model, valid), index=valid["load_id"])
@@ -65,6 +68,7 @@ def main():
         train[["pickup", "pickup_lat", "pickup_lon"]].set_axis(["city", "lat", "lon"], axis=1),
         train[["delivery", "delivery_lat", "delivery_lon"]].set_axis(["city", "lat", "lon"], axis=1),
     ]).drop_duplicates("city").set_index("city")
+    coords.to_json("artifacts/cities.json", orient="index")
 
     dec = pd.read_csv(DATA / "december_chart_inputs.csv")
     d = dec.copy()
